@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrimeMapper AI — Barangay Ampayon, Butuan City</title>
+    <meta name="description" content="Crime analysis and investigation support dashboard for PNP Ampayon Station (PRO-13), Barangay Ampayon, Butuan City, Philippines.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+
+    <!-- App CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ==================== HEADER ==================== -->
+    <header id="app-header">
+        <div class="header-left">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="M12 8v4M12 16h.01"/>
+                    </svg>
+                </div>
+                <div class="header-text">
+                    <h1>CrimeMapper AI</h1>
+                    <p class="header-subtitle">PNP Ampayon Station &bull; PRO-13 &bull; Butuan City</p>
+                </div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="system-badge">
+                <span class="status-dot pulse"></span>
+                <span class="status-text">PROTOTYPE — Academic Evaluation</span>
+            </div>
+            <div class="header-clock" id="header-clock"></div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN LAYOUT ==================== -->
+    <div class="app-layout">
+
+        <!-- ========== SIDEBAR ========== -->
+        <nav id="sidebar" aria-label="Main navigation">
+            <div class="nav-group">
+                <div class="nav-item active" data-view="dashboard" id="nav-dashboard">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                        <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+                    </svg>
+                    <span class="nav-label">Dashboard<small>Tablero</small></span>
+                </div>
+                <div class="nav-item" data-view="map" id="nav-map">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
+                        <line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/>
+                    </svg>
+                    <span class="nav-label">Crime Map<small>Mapa sa Krimen</small></span>
+                </div>
+                <div class="nav-item" data-view="hotspots" id="nav-hotspots">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                    </svg>
+                    <span class="nav-label">Hotspot Reports<small>Mga Ulat sa Hotspot</small></span>
+                </div>
+                <div class="nav-item" data-view="investigation" id="nav-investigation">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        <line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
+                    </svg>
+                    <span class="nav-label">Investigation<small>Imbestigasyon</small></span>
+                </div>
+                <div class="nav-item" data-view="witnessshield" id="nav-witnessshield">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                    <span class="nav-label">WitnessShield<small>Proteksyon sa Saksi</small></span>
+                </div>
+            </div>
+            <div class="nav-group nav-bottom">
+                <div class="nav-item" data-view="add-incident" id="nav-add-incident">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/>
+                        <line x1="8" y1="12" x2="16" y2="12"/>
+                    </svg>
+                    <span class="nav-label">Add Incident<small>Mag-dugang og Insidente</small></span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- ========== CONTENT AREA ========== -->
+        <main id="content-area">
+
+            <!-- ===== DASHBOARD VIEW ===== -->
+            <section id="view-dashboard" class="view active">
+                <div class="view-header">
+                    <h2>Dashboard <span class="view-subtitle">/ Tablero</span></h2>
+                    <p class="view-desc">Kinatibuk-ang overview sa kahimtang sa krimen — Overall crime situation overview</p>
+                </div>
+
+                <div class="stats-grid" id="stats-grid">
+                    <div class="stat-card" id="stat-total-incidents">
+                        <div class="stat-icon stat-icon-blue">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-value" id="stat-incidents-count">0</span>
+                            <span class="stat-label">Total Incidents<br><small>Kinatibuk-ang Insidente</small></span>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="stat-active-hotspots">
+                        <div class="stat-icon stat-icon-red">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-value" id="stat-hotspots-count">0</span>
+                            <span class="stat-label">Active Hotspots<br><small>Aktibo nga Hotspot</small></span>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="stat-pending-leads">
+                        <div class="stat-icon stat-icon-amber">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-value" id="stat-leads-count">0</span>
+                            <span class="stat-label">Pending Leads<br><small>Mga Lead nga Wala pa Nasusi</small></span>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="stat-tips-received">
+                        <div class="stat-icon stat-icon-green">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-value" id="stat-tips-count">0</span>
+                            <span class="stat-label">Tips Received<br><small>Mga Tip nga Nadawat</small></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="glass-card chart-card">
+                        <h3>Crime Type Distribution <span class="card-subtitle">/ Pagbahin-bahin sa Matang sa Krimen</span></h3>
+                        <div class="chart-wrapper">
+                            <canvas id="crime-type-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-card chart-card">
+                        <h3>Incidents by Time of Day <span class="card-subtitle">/ Insidente Matag Oras</span></h3>
+                        <div class="chart-wrapper">
+                            <canvas id="time-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="glass-card activity-card">
+                        <h3>Recent Activity <span class="card-subtitle">/ Bag-ong Aktibidad</span></h3>
+                        <div class="activity-feed" id="activity-feed">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                    <div class="glass-card chart-card">
+                        <h3>Weekly Trend <span class="card-subtitle">/ Trend sa Semana</span></h3>
+                        <div class="chart-wrapper">
+                            <canvas id="weekly-trend-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== MAP VIEW ===== -->
+            <section id="view-map" class="view">
+                <div class="view-header">
+                    <h2>Crime Map <span class="view-subtitle">/ Mapa sa Krimen</span></h2>
+                    <p class="view-desc">Interactive crime incident map ng Barangay Ampayon — Interactive nga mapa sa krimen</p>
+                </div>
+                <div class="map-toolbar">
+                    <div class="map-legend">
+                        <span class="legend-title">Legend / Alamat:</span>
+                        <span class="legend-item"><span class="legend-dot" style="background:#ef4444"></span>Drug-Related</span>
+                        <span class="legend-item"><span class="legend-dot" style="background:#f97316"></span>Robbery</span>
+                        <span class="legend-item"><span class="legend-dot" style="background:#eab308"></span>Assault</span>
+                        <span class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span>Theft</span>
+                        <span class="legend-item"><span class="legend-dot" style="background:#a855f7"></span>Domestic Violence</span>
+                        <span class="legend-item"><span class="legend-dot" style="background:#6b7280"></span>Vandalism</span>
+                    </div>
+                    <div class="map-controls">
+                        <label class="toggle-control">
+                            <input type="checkbox" id="toggle-heatmap" checked>
+                            <span>Heatmap</span>
+                        </label>
+                        <label class="toggle-control">
+                            <input type="checkbox" id="toggle-markers" checked>
+                            <span>Markers</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="map-card">
+                    <div id="map-container"></div>
+                </div>
+            </section>
+
+            <!-- ===== HOTSPOT REPORTS VIEW ===== -->
+            <section id="view-hotspots" class="view">
+                <div class="view-header">
+                    <h2>Hotspot Reports <span class="view-subtitle">/ Mga Ulat sa Hotspot</span></h2>
+                    <p class="view-desc">Automated crime hotspot detection and severity analysis — Awtomatik nga pagtuki sa crime hotspot</p>
+                    <div class="view-actions">
+                        <button class="btn btn-secondary" id="btn-refresh-hotspots">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                            Re-analyze
+                        </button>
+                        <button class="btn btn-primary" id="btn-export-hotspots">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Export Report
+                        </button>
+                    </div>
+                </div>
+                <div id="hotspot-reports-container">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+
+            <!-- ===== INVESTIGATION VIEW ===== -->
+            <section id="view-investigation" class="view">
+                <div class="view-header">
+                    <h2>Investigation Support <span class="view-subtitle">/ Suporta sa Imbestigasyon</span></h2>
+                    <p class="view-desc">Cross-reference incidents against offender profiles — Pag-cross-reference sa mga insidente</p>
+                </div>
+                <div class="glass-card investigation-controls">
+                    <h3>Select Incident to Analyze <span class="card-subtitle">/ Pagpili og Insidente</span></h3>
+                    <div class="investigation-form">
+                        <div class="form-group">
+                            <label for="incident-selector">Incident / Insidente</label>
+                            <select id="incident-selector" class="form-control">
+                                <option value="">— Select an incident —</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" id="btn-analyze-incident">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            Analyze / Susihon
+                        </button>
+                    </div>
+                </div>
+                <div id="investigation-results">
+                    <div class="empty-state" id="investigation-empty">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.3">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                        <p>Select an incident and click "Analyze" to generate an investigation brief.</p>
+                        <p class="text-muted">Pagpili og insidente ug i-klik ang "Analyze" aron makahimo og investigation brief.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== WITNESSSHIELD VIEW ===== -->
+            <section id="view-witnessshield" class="view">
+                <div class="view-header">
+                    <h2>WitnessShield <span class="view-subtitle">/ Proteksyon sa Saksi</span></h2>
+                    <p class="view-desc">Anonymous tip submission system — Sistema sa anonymous nga tip</p>
+                </div>
+                <div class="ws-layout">
+                    <div class="glass-card ws-form-card">
+                        <h3>Submit Anonymous Tip <span class="card-subtitle">/ Magsumite og Anonymous nga Tip</span></h3>
+                        <div class="ws-disclaimer-box">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            <p><strong>Important / Importante:</strong> WitnessShield provides <em>technical anonymity only</em> and does not constitute legal protection under <strong>RA 6981</strong> (Witness Protection, Security and Benefit Act). For formal witness protection, contact the Department of Justice.</p>
+                            <p><em>Ang WitnessShield naghatag lamang og teknikal nga pagka-anonymous ug dili kini legal nga proteksyon ubos sa RA 6981.</em></p>
+                        </div>
+                        <form id="ws-form" autocomplete="off">
+                            <div class="form-group">
+                                <label for="ws-crime-type">Crime Type / Matang sa Krimen *</label>
+                                <select id="ws-crime-type" class="form-control" required>
+                                    <option value="">— Select —</option>
+                                    <option value="Drug-Related">Drug-Related / Kaugnay sa Droga</option>
+                                    <option value="Theft">Theft / Pangawat</option>
+                                    <option value="Robbery">Robbery / Tulisan</option>
+                                    <option value="Assault">Assault / Pagkulata</option>
+                                    <option value="Domestic Violence">Domestic Violence / Karahasan sa Panimalay</option>
+                                    <option value="Vandalism">Vandalism / Bandalisimo</option>
+                                    <option value="Other">Other / Uban pa</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="ws-location">Location / Lokasyon *</label>
+                                <select id="ws-location" class="form-control" required>
+                                    <option value="">— Select Purok —</option>
+                                    <option value="Purok 1-C">Purok 1-C (Near Barangay Hall)</option>
+                                    <option value="Purok 2-A">Purok 2-A (Commercial Area)</option>
+                                    <option value="Purok 3-C">Purok 3-C (Liboon Subdivision)</option>
+                                    <option value="Purok 4">Purok 4 (Residential)</option>
+                                    <option value="Purok 5">Purok 5 (Near Highway)</option>
+                                    <option value="Purok 6">Purok 6 (Interior Residential)</option>
+                                    <option value="Purok 7">Purok 7 (Mixed Use)</option>
+                                    <option value="Purok 8">Purok 8 (Far Residential)</option>
+                                </select>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="ws-date">Date / Petsa</label>
+                                    <input type="date" id="ws-date" class="form-control">
+                                </div>
+                                <div class="form-group">
+                                    <label for="ws-time">Approximate Time / Gibanabana nga Oras</label>
+                                    <input type="time" id="ws-time" class="form-control">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="ws-description">Description / Deskripsyon *</label>
+                                <textarea id="ws-description" class="form-control" rows="4" placeholder="Describe what you observed... / Ihulagway kung unsa ang imong naobserbahan..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-full">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                Submit Anonymously / I-submit nga Anonymous
+                            </button>
+                        </form>
+                    </div>
+                    <div class="glass-card ws-tips-card">
+                        <h3>Submitted Tips <span class="card-subtitle">/ Mga Na-submit nga Tip</span></h3>
+                        <div id="ws-tips-container">
+                            <div class="empty-state">
+                                <p>No tips submitted yet.</p>
+                                <p class="text-muted">Wala pa'y tip nga na-submit.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== ADD INCIDENT VIEW ===== -->
+            <section id="view-add-incident" class="view">
+                <div class="view-header">
+                    <h2>Add Incident <span class="view-subtitle">/ Mag-dugang og Insidente</span></h2>
+                    <p class="view-desc">Record a new crime incident — Mag-record og bag-ong insidente sa krimen</p>
+                </div>
+                <div class="glass-card form-card">
+                    <form id="add-incident-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="inc-date">Date / Petsa *</label>
+                                <input type="date" id="inc-date" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="inc-time">Time / Oras *</label>
+                                <input type="time" id="inc-time" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="inc-type">Crime Type / Matang sa Krimen *</label>
+                                <select id="inc-type" class="form-control" required>
+                                    <option value="">— Select —</option>
+                                    <option value="Drug-Related">Drug-Related / Kaugnay sa Droga</option>
+                                    <option value="Theft">Theft / Pangawat</option>
+                                    <option value="Robbery">Robbery / Tulisan</option>
+                                    <option value="Assault">Assault / Pagkulata</option>
+                                    <option value="Domestic Violence">Domestic Violence / Karahasan sa Panimalay</option>
+                                    <option value="Vandalism">Vandalism / Bandalisimo</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="inc-location">Location / Lokasyon *</label>
+                                <select id="inc-location" class="form-control" required>
+                                    <option value="">— Select Purok —</option>
+                                    <option value="Purok 1-C">Purok 1-C</option>
+                                    <option value="Purok 2-A">Purok 2-A</option>
+                                    <option value="Purok 3-C">Purok 3-C</option>
+                                    <option value="Purok 4">Purok 4</option>
+                                    <option value="Purok 5">Purok 5</option>
+                                    <option value="Purok 6">Purok 6</option>
+                                    <option value="Purok 7">Purok 7</option>
+                                    <option value="Purok 8">Purok 8</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="inc-description">Description / Deskripsyon *</label>
+                            <textarea id="inc-description" class="form-control" rows="3" placeholder="Brief description of the incident..." required></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                                Save Incident / I-save ang Insidente
+                            </button>
+                            <button type="reset" class="btn btn-ghost">Clear / Hawanon</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer id="app-footer">
+        <div class="footer-left">
+            <span>⚠️ Decision-support tool only — All outputs require human-in-the-loop review</span>
+        </div>
+        <div class="footer-right">
+            <span>CrimeMapper AI v1.0 Prototype &bull; Barangay Ampayon, Butuan City</span>
+        </div>
+    </footer>
+
+    <!-- ==================== EXPORT MODAL ==================== -->
+    <div class="modal-overlay" id="export-modal" style="display:none">
+        <div class="modal glass-card">
+            <div class="modal-header">
+                <h3>Export Report</h3>
+                <button class="btn-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <pre id="export-content" class="export-preview"></pre>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="btn-copy-export">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    Copy to Clipboard
+                </button>
+                <button class="btn btn-primary" id="btn-download-export">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Download as Text
+                </button>
+                <button class="btn btn-secondary" id="btn-print-export">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                    Print
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST ==================== -->
+    <div id="toast-container"></div>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
